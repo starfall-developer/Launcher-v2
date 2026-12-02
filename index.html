@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090615">
+<title>Starfall — Game Portal</title>
+<link rel="icon" type="image/svg+xml" href="./index.svg">
+<style>
+:root{color-scheme:dark;--bg:#090615;--purple:#a879ff;--text:#f5efff;--muted:#a99bbd}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+body{display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% -25%,#392064,#130d25 42%,#090615 75%)}
+header{height:62px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 15px;border-bottom:1px solid #ffffff19;background:#090615dd}
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:37px;height:37px;filter:drop-shadow(0 0 12px #a879ff88)}
+.name{font-size:14px;font-weight:850;letter-spacing:.18em}.sub{font-size:9px;color:var(--muted);letter-spacing:.2em}
+nav{display:flex;gap:8px}button{border:1px solid #49356b;border-radius:9px;padding:9px 13px;background:#1b1230;color:white;font-weight:650;font-size:12px}
+button.primary{background:linear-gradient(135deg,#8751e8,#6232b6);border-color:#a879ff}
+main{flex:1;min-height:0;padding:10px}.shell{position:relative;width:100%;height:100%;overflow:hidden;border:1px solid #49356b;border-radius:13px;background:#05040a;box-shadow:0 18px 70px #0009}
+iframe{width:100%;height:100%;border:0;display:block;background:#05040a}
+#loading{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at center,#21143b,#080610 70%);text-align:center}
+#loading img{width:56px;height:56px;filter:drop-shadow(0 0 18px #a879ff88)}
+#loading b{font-size:12px;letter-spacing:.2em}#loading small{color:var(--muted);font-size:11px;padding:0 20px}
+#loading.hide{display:none}
+footer{height:26px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 15px 5px;color:#827493;font-size:10px;letter-spacing:.08em}
+@media(max-width:600px){header{height:55px;padding:7px 10px}.brand img{width:31px;height:31px}.name{font-size:12px}button{padding:8px 10px;font-size:11px}main{padding:5px}.shell{border-radius:8px}footer{padding-inline:9px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="./index.svg" alt=""><div><div class="name">STARFALL</div><div class="sub">GAME PORTAL</div></div></div>
+  <nav><button id="reload">Reload</button><button class="primary" id="full">Fullscreen</button></nav>
+</header>
+<main><section class="shell" id="shell">
+  <div id="loading"><img src="./index.svg" alt=""><b>LOADING GAME</b><small id="msg">Opening your GitHub Pages game…</small></div>
+  <iframe id="game" title="CS2Web game" allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-read; clipboard-write" allowfullscreen></iframe>
+</section></main>
+<footer><span id="status">Connecting…</span><span>STARFALL // CS2WEB</span></footer>
+<script>
+(() => {
+  // GitHub Pages serves index.html as a webpage (unlike the jsDelivr raw-file URL).
+  // Enable Pages for starfall-developer/cs2web, branch main, folder /(root).
+  const GAME_URL = "https://starfall-developer.github.io/cs2web/";
+  const frame = document.getElementById("game");
+  const loading = document.getElementById("loading");
+  const msg = document.getElementById("msg");
+  const status = document.getElementById("status");
+  let loadTimer;
+  function openGame() {
+    loading.classList.remove("hide");
+    msg.textContent = "Opening your GitHub Pages game…";
+    status.textContent = "Loading game…";
+    clearTimeout(loadTimer);
+    loadTimer = setTimeout(() => {
+      if (!frame.dataset.loaded) {
+        msg.textContent = "Still waiting. Check that GitHub Pages is enabled for the cs2web repository.";
+        status.textContent = "Waiting for GitHub Pages";
+      }
+    }, 12000);
+    frame.dataset.loaded = "";
+    frame.src = GAME_URL + (GAME_URL.includes("?") ? "&" : "?") + "launcher=" + Date.now();
+  }
+  frame.addEventListener("load", () => {
+    frame.dataset.loaded = "yes";
+    clearTimeout(loadTimer);
+    loading.classList.add("hide");
+    status.textContent = "Game page loaded";
+  });
+  document.getElementById("reload").addEventListener("click", openGame);
+  document.getElementById("full").addEventListener("click", async () => {
+    try {
+      if (!document.fullscreenElement) await document.getElementById("shell").requestFullscreen();
+      else await document.exitFullscreen();
+    } catch (_) { status.textContent = "Fullscreen unavailable in this browser"; }
+  });
+  openGame();
+})();
+</script>
+</body>
+</html>
